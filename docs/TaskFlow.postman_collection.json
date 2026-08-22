@@ -1,0 +1,282 @@
+{
+  "info": {
+    "name": "TaskFlow API",
+    "description": "TaskFlow Backend assignment collection. Import without edits; base URL is a collection variable.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "refreshToken",
+      "value": ""
+    },
+    {
+      "key": "projectId",
+      "value": ""
+    },
+    {
+      "key": "taskId",
+      "value": ""
+    },
+    {
+      "key": "userId",
+      "value": ""
+    },
+    {
+      "key": "jobId",
+      "value": ""
+    },
+    {
+      "key": "demoEmail",
+      "value": "aman@example.com"
+    },
+    {
+      "key": "password",
+      "value": "Password@123"
+    }
+  ],
+  "item": [
+    {
+      "name": "Register",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Aman\",\n  \"email\": \"{{demoEmail}}\",\n  \"password\": \"{{password}}\",\n  \"organizationName\": \"Acme\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/register",
+        "event": [
+          {
+            "listen": "prerequest",
+            "script": {
+              "exec": [
+                "pm.variables.set(\"demoEmail\", \"aman+\" + Date.now() + \"@example.com\");"
+              ]
+            }
+          },
+          {
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.collectionVariables.set(\"accessToken\", pm.response.json().accessToken);",
+                "pm.collectionVariables.set(\"refreshToken\", pm.response.json().refreshToken);"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{demoEmail}}\",\n  \"password\": \"{{password}}\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/login",
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.collectionVariables.set(\"accessToken\", pm.response.json().accessToken);",
+                "pm.collectionVariables.set(\"refreshToken\", pm.response.json().refreshToken);"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "List Projects",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/projects"
+      }
+    },
+    {
+      "name": "Create Project",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Launch Project\",\n  \"description\": \"Demo project\"\n}"
+        },
+        "url": "{{baseUrl}}/projects",
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.collectionVariables.set(\"projectId\", pm.response.json().id);"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "List Tasks",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/tasks?page=1&limit=20"
+      }
+    },
+    {
+      "name": "Create Task",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"title\": \"Implement notification flow\",\n  \"priority\": \"high\"\n}"
+        },
+        "url": "{{baseUrl}}/tasks",
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.collectionVariables.set(\"taskId\", pm.response.json().id);"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Create Member",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Demo Member\",\n  \"email\": \"member+{{timestamp}}@example.com\",\n  \"password\": \"Password@123\",\n  \"role\": \"member\"\n}"
+        },
+        "url": "{{baseUrl}}/members"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "pm.variables.set(\"timestamp\", Date.now());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.collectionVariables.set(\"userId\", pm.response.json().user.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Assign Task",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userId\": \"{{userId}}\"\n}"
+        },
+        "url": "{{baseUrl}}/tasks/{{taskId}}/assignments"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.collectionVariables.set(\"jobId\", pm.response.json().notificationJobId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Job Status",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/jobs/{{jobId}}"
+      }
+    }
+  ]
+}

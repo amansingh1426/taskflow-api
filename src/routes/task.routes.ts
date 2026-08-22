@@ -1,0 +1,14 @@
+import { Router } from 'express';
+import * as c from '../controllers/task.controller';
+import { requireAuth } from '../middleware/auth';
+const router = Router();
+router.use(requireAuth);
+router.get('/', c.list);
+router.post('/', c.create);
+router.patch('/bulk-status', c.bulk);
+router.get('/:id', c.get);
+router.patch('/:id', c.update);
+router.delete('/:id', c.remove);
+router.post('/:id/assignments', c.assign);
+router.delete('/:id/assignments', c.unassign);
+export default router;

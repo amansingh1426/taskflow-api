@@ -1,0 +1,12 @@
+import { Router } from 'express';
+import * as c from '../controllers/project.controller';
+import { requireAuth, requireRole } from '../middleware/auth';
+const router = Router();
+router.use(requireAuth);
+router.get('/', c.list);
+router.post('/', c.create);
+router.get('/:id/dashboard', c.dashboard);
+router.get('/:id', c.get);
+router.patch('/:id', c.update);
+router.delete('/:id', requireRole('org_admin'), c.remove);
+export default router;

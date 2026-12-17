@@ -1,6 +1,37 @@
-# TaskFlow — Backend Technical Assignment
+# TaskFlow API
+
+[![CI](https://github.com/amansingh1426/taskflow-api/actions/workflows/ci.yml/badge.svg)](https://github.com/amansingh1426/taskflow-api/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+Manage projects across organizations with tenant-scoped access and queued assignment notifications.
+
+## Quick start
+
+Copy `.env.example` to `.env` and set independent local signing keys. Use `docker compose up --build` and visit [Swagger](http://localhost:3000/docs). Check `curl http://localhost:3000/health`. See [API examples](docs/API.md) and [architecture](docs/architecture.md). Use disposable local data only.
+
+```mermaid
+flowchart TD
+    Client --> Express
+    Express --> Prisma
+    Prisma --> PostgreSQL
+    Express --> BullMQ
+    BullMQ --> Redis
+    Redis --> Worker
+```
+
+[Verification guide](docs/verification.md)
+
 
 A production-oriented, multi-tenant backend for project and task management.
+
+## Test results
+
+[GitHub Actions run](https://github.com/amansingh1426/taskflow-api/actions/runs/49998917621) · 10 tests passed, including five PostgreSQL integration tests. Re-run `npm run test:coverage` with disposable infrastructure as described in the verification guide.
+
+| Statements | Branches | Functions | Lines |
+| ---: | ---: | ---: | ---: |
+| 73.38% | 64.63% | 43.18% | 73.38% |
+
+Coverage reflects this run only. Retry exhaustion and worker failures need more direct tests.
 
 ## Stack
 
@@ -72,3 +103,8 @@ docs/
   architecture.md
   API.md
   TaskFlow.postman_collection.json
+```
+
+## License and contact
+
+[MIT](LICENSE) for original code. External models, data and media retain their own terms. [Aman Kumar Singh](https://github.com/amansingh1426) · [Report an issue](https://github.com/amansingh1426/taskflow-api/issues)

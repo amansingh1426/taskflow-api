@@ -13,6 +13,10 @@ describe.skipIf(!enabled)('TaskFlow API integration', () => {
   let memberId = '';
   let org2ProjectId = '';
 
+  it('requires authentication to list projects', async () => {
+    await request(app).get('/projects').expect(401);
+  });
+
   beforeAll(async () => {
     process.env.DATABASE_URL = process.env.TEST_DATABASE_URL;
     ({ app } = await import('../../src/app'));

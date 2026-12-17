@@ -1,0 +1,42 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: runner
+          POSTGRES_DB: taskflow_test
+          POSTGRES_PASSWORD: ${{ github.run_id }}
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U runner -d taskflow_test" --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://runner:${{ github.run_id }}@localhost:5432/taskflow_test
+      REDIS_URL: redis://localhost:6379
+      ESLINT_USE_FLAT_CONFIG: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify project
+        run: |
+          npm ci
+          npm run prisma:generate
+          npm run prisma:deploy
+          npm run build
+          export TEST_DATABASE_URL="$DATABASE_URL"
+          test -n "$TEST_DATABASE_URL"
+          npm run test:coverage -- --testTimeout=30000 --hookTimeout=30000
+          npm run lint
+          (cd . && npm audit --audit-level=high)
+          docker build -t taskflow .

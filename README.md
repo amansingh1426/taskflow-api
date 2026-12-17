@@ -23,6 +23,16 @@ flowchart TD
 
 A production-oriented, multi-tenant backend for project and task management.
 
+## Test results
+
+[GitHub Actions run](https://github.com/amansingh1426/taskflow-api/actions/runs/49998917621) · 10 tests passed, including five PostgreSQL integration tests. Re-run `npm run test:coverage` with disposable infrastructure as described in the verification guide.
+
+| Statements | Branches | Functions | Lines |
+| ---: | ---: | ---: | ---: |
+| 73.38% | 64.63% | 43.18% | 73.38% |
+
+Coverage reflects this run only. Retry exhaustion and worker failures need more direct tests.
+
 ## Stack
 
 - Node.js 22 + TypeScript + Express 5

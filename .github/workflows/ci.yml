@@ -38,3 +38,4 @@ jobs:
           test -n "$TEST_DATABASE_URL"
           npm run test:coverage -- --testTimeout=30000 --hookTimeout=30000
           npm run lint
+          docker build -t taskflow .
